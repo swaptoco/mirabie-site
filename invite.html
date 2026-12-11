@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Join a Mirabie journey</title>
+<meta name="description" content="Someone shared their Mirabie app with you. Open it in Mirabie.">
+<link rel="canonical" href="https://www.mirabie.com/invite.html">
+<meta name="theme-color" content="#FFF8F6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1A1413" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='42' fill='%23E8857A'/%3E%3C/svg%3E">
+<style>
+  /* same tokens as index.html */
+  :root{
+    --bg:#FFF8F6; --bg-deep:#FBEAE6; --ink:#2B1D1A; --ink-soft:#5C4741;
+    --coral:#E8857A; --coral-deep:#C96A5F; --blush:#FCE0DB; --teal:#7FB3B0;
+    --line:rgba(43,29,26,.14); --shadow:0 24px 60px -24px rgba(90,42,36,.25);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#1A1413; --bg-deep:#241B19; --ink:#FFF3EF; --ink-soft:#DCCAC4;
+      --coral:#F6A99E; --coral-deep:#E8857A; --blush:#3A2C29; --teal:#A6D4D1;
+      --line:rgba(255,243,239,.16); --shadow:0 24px 60px -24px rgba(0,0,0,.6);
+    }
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; min-height:100svh; background:var(--bg); color:var(--ink);
+    font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+    font-size:17px; line-height:1.65; -webkit-font-smoothing:antialiased;
+    display:flex; flex-direction:column;
+    background-image:radial-gradient(60vmax 60vmax at 100% 0%, var(--blush), transparent 65%), radial-gradient(44vmax 44vmax at 0% 100%, color-mix(in srgb, var(--teal) 30%, transparent), transparent 65%);
+    background-attachment:fixed;
+  }
+  .serif{font-family:ui-serif, "New York", Georgia, "Times New Roman", serif}
+  header{display:flex; align-items:center; justify-content:space-between; padding:22px clamp(20px,5vw,56px)}
+  .wordmark{font-size:20px; letter-spacing:.14em; font-weight:600; text-transform:uppercase; color:var(--ink); text-decoration:none}
+  .wordmark i{font-style:normal; color:var(--coral)}
+  .back{color:var(--ink); text-decoration:none; font-size:13.5px; letter-spacing:.06em; text-transform:uppercase}
+  .back:hover{color:var(--coral-deep)}
+  main{flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:26px; padding:32px clamp(20px,6vw,72px) 80px}
+  .eyebrow{font-size:12.5px; letter-spacing:.32em; text-transform:uppercase; color:var(--coral-deep); font-weight:600}
+  h1{margin:0; font-weight:300; font-size:clamp(38px,6vw,76px); line-height:1.1; letter-spacing:-.015em; text-wrap:balance; max-width:14em}
+  h1 em{font-style:italic; color:var(--coral-deep)}
+  p.lede{margin:0; color:var(--ink-soft); max-width:33em}
+  .choices{display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:18px; width:100%; max-width:740px; margin-top:8px}
+  .choice{
+    display:flex; flex-direction:column; align-items:flex-start; gap:8px; text-align:left; text-decoration:none; color:var(--ink);
+    background:color-mix(in srgb, var(--bg) 80%, transparent); border:1px solid var(--line); border-radius:22px; padding:28px 28px 26px;
+    box-shadow:var(--shadow); transition:transform .4s cubic-bezier(.2,.65,.2,1), border-color .4s ease;
+  }
+  .choice:hover{transform:translateY(-4px); border-color:var(--coral)}
+  .choice .tag{font-size:12px; letter-spacing:.22em; text-transform:uppercase; font-weight:600; color:var(--coral-deep)}
+  .choice b{font-family:ui-serif, "New York", Georgia, serif; font-weight:400; font-size:38px; line-height:1.05; letter-spacing:-.01em}
+  .choice span.d{color:var(--ink-soft); font-size:15.5px}
+  .choice .go{margin-top:10px; font-weight:600; font-size:15px}
+  .steps{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:12px; text-align:left}
+  .steps li{display:flex; gap:14px; align-items:center}
+  .steps i{flex:none; width:16px; height:16px; border-radius:50%; border:1.5px solid var(--coral); display:block}
+  .steps .done i{background:var(--coral)}
+  .steps .now i{box-shadow:0 0 0 6px color-mix(in srgb, var(--coral) 22%, transparent)}
+  .steps .todo{color:var(--ink-soft)}
+  .steps .todo i{border-color:var(--line)}
+  .btn{
+    display:inline-flex; align-items:center; gap:10px; text-decoration:none;
+    padding:15px 30px; border-radius:999px; font-size:15px; letter-spacing:.02em; font-weight:600;
+    background:var(--ink); color:var(--bg); box-shadow:var(--shadow);
+    transition:transform .4s cubic-bezier(.2,.65,.2,1), background .4s ease;
+  }
+  .btn:hover{transform:translateY(-3px); background:var(--coral-deep); color:#fff}
+  .small{font-size:15px; color:var(--ink-soft)}
+  .small a{color:var(--coral-deep); font-weight:600; text-decoration:none}
+  a:focus-visible{outline:2px solid var(--coral-deep); outline-offset:4px}
+  @media (prefers-reduced-motion: reduce){ *{transition:none !important} }
+</style>
+<style>
+  .btn{display:inline-block; padding:16px 30px; border-radius:999px; background:var(--coral-deep); color:#fff; text-decoration:none; font-weight:600; font-size:17px}
+  .btn.alt{background:transparent; color:var(--ink); border:1px solid var(--line)}
+  .row{display:flex; gap:12px; flex-wrap:wrap; justify-content:center}
+  ol{max-width:30em; text-align:left; color:var(--ink-soft); margin:0}
+</style>
+</head>
+<body>
+<header><a class="wordmark" href="/">Mira<i>bie</i></a></header>
+<main>
+  <div class="eyebrow">You're invited</div>
+  <h1 class="serif">Follow along, <em>together</em></h1>
+  <p class="lede">Someone shared their Mirabie app with you. You'll see it as they do, read-only. Only they can add or change anything.</p>
+  <div class="row">
+    <a class="btn" id="open" href="mirabie://share">Open in Mirabie</a>
+    <a class="btn alt" href="https://apps.apple.com/app/id6787588567" target="_blank" rel="noopener">Get Mirabie</a>
+  </div>
+  <ol>
+    <li>No Mirabie yet? Tap <b>Get Mirabie</b> and install it, but don't open it yet. Come back to this page (or the email) and tap <b>Open in Mirabie</b>. You'll create your account there.</li>
+    <li>Already have it? Tap <b>Open in Mirabie</b> and sign in. Their app opens for you straight away.</li>
+  </ol>
+</main>
+<script>
+  // The code is a UUID; anything else is ignored rather than put in the page or the link.
+  var m = (new URLSearchParams(location.search).get('code') || '').match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);
+  if (m) {
+    document.getElementById('open').href = 'mirabie://invite?code=' + m[0];
+  }
+</script>
+</body>
+</html>
