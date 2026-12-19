@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https://awhefjvtolmqshybipxq.supabase.co; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Shared health record · Mirabie</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='42' fill='%23E8857A'/%3E%3C/svg%3E">
+<style>
+  :root{ --bg:#F7F4F3; --card:#FFFFFF; --ink:#2B1D1A; --soft:#6E5A56; --coral:#E8857A; --deep:#A94A3F; --line:#EFE4E1; --warn:#8A3B32; }
+  *{box-sizing:border-box}
+  body{margin:0; background:var(--bg); color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",sans-serif; font-size:15px; line-height:1.55}
+  header{background:var(--card); border-bottom:1px solid var(--line); padding:14px clamp(16px,4vw,32px); display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; align-items:center}
+  .brand{font-weight:700; letter-spacing:.12em; text-transform:uppercase; font-size:15px}
+  .brand i{font-style:normal; color:var(--coral)}
+  main{max-width:1100px; margin:0 auto; padding:24px clamp(16px,4vw,32px) 48px; display:flex; flex-direction:column; gap:16px}
+  .card{background:var(--card); border-radius:14px; padding:20px 22px}
+  h1{margin:0; font-size:24px} h2{margin:0 0 10px; font-size:18px}
+  .muted{color:var(--soft); font-size:13px}
+  .glance{display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:10px; margin-top:14px}
+  .tile{background:var(--bg); border-radius:10px; padding:12px} .tile b{display:block; font-size:15px; margin-top:2px}
+  .scroll{overflow-x:auto}
+  table{border-collapse:collapse; width:100%; min-width:520px}
+  th,td{padding:8px 10px; text-align:left; border-bottom:1px solid var(--line); font-size:13px; vertical-align:top}
+  th{color:var(--soft); font-weight:600; font-size:12px}
+  button,.btn{font:inherit; font-weight:600; font-size:14px; padding:11px 16px; border-radius:10px; border:1px solid #D9C3BE; background:#fff; color:var(--ink); cursor:pointer; text-decoration:none; display:inline-block}
+  .primary{background:var(--coral); border-color:var(--coral)}
+  form{display:flex; flex-direction:column; gap:12px; max-width:380px}
+  input{font:inherit; font-size:26px; letter-spacing:.3em; padding:12px; border:1px solid #D9C3BE; border-radius:10px; text-align:center}
+  .error{color:var(--warn); font-weight:600; min-height:1.5em; margin:0}
+  .docs{display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:10px}
+  .docs a{border:1px solid var(--line); border-radius:10px; padding:12px; color:var(--ink); text-decoration:none; display:block}
+  .docs a:hover{border-color:var(--coral)}
+  @media print{ header button, #print{display:none} body{background:#fff} .card{padding:8px 0} }
+</style>
+</head>
+<body>
+<header>
+  <span class="brand">Mirab<i>ie</i> · shared health record</span>
+  <span class="muted" id="sharedLine"></span>
+  <button type="button" id="print" hidden>Print or save as PDF</button>
+</header>
+<main id="main">
+  <section class="card" id="gate">
+    <h1>Open a shared health record</h1>
+    <p class="muted">Enter the 6-digit code the patient gave you. The code is not in the email.</p>
+    <form id="form">
+      <label for="code" class="muted">Code</label>
+      <input id="code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}" maxlength="7" required>
+      <button type="submit" class="primary" id="open">Open the record</button>
+      <p class="error" id="err" role="alert"></p>
+    </form>
+  </section>
+</main>
+<script>
+(() => {
+  const FN = 'https://awhefjvtolmqshybipxq.supabase.co/functions/v1/view-doctor-share';
+  const token = location.hash.slice(1);
+  const $ = (id) => document.getElementById(id);
+  const el = (tag, attrs, ...kids) => {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) if (v != null) n.setAttribute(k, v);
+    for (const k of kids) if (k != null) n.append(k instanceof Node ? k : String(k));
+    return n;
+  };
+  if (!/^[A-Za-z0-9_-]{40,60}$/.test(token)) {
+    $('gate').replaceChildren(el('h1', {}, 'This link is incomplete'),
+      el('p', { class: 'muted' }, 'Open the link exactly as it came in the email, or ask the patient to share again.'));
+    return;
+  }
+
+  // Readable labels and dates. Everything goes in as text, never as HTML.
+  const TITLES = { cycles: 'IVF cycles', retrievals: 'Egg retrievals', embryos: 'Embryos', transfers: 'Transfers',
+    transferEmbryos: 'Embryos in each transfer', pregnancies: 'Pregnancies', pregnancyLogs: 'Weight, blood pressure and kicks',
+    ultrasounds: 'Scans', betas: 'hCG results', progesterone: 'Progesterone', labResults: 'Other blood tests',
+    medications: 'Medicines', periods: 'Periods', appointments: 'Appointments', journal: 'Journal' };
+  const ORDER = ['pregnancies', 'cycles', 'retrievals', 'embryos', 'transfers', 'transferEmbryos', 'betas', 'progesterone',
+    'labResults', 'ultrasounds', 'pregnancyLogs', 'medications', 'appointments', 'periods', 'journal'];
+  const HIDE = /(^id$|_id$|^created_at$|^updated_at$|photo|image|_path$|^sort|^color)/;
+  const words = (k) => k.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());
+  const fmtDate = (s) => { const d = new Date(s); return isNaN(d) ? s : d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }); };
+  const show = (v) => {
+    if (v == null || v === '') return '';
+    if (typeof v === 'boolean') return v ? 'Yes' : 'No';
+    if (Array.isArray(v)) return v.map(show).filter(Boolean).join(', ');
+    if (typeof v === 'object') return Object.entries(v).map(([k, x]) => `${words(k)}: ${show(x)}`).join('; ');
+    if (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}(T|$)/.test(v)) return fmtDate(v);
+    return String(v).replace(/_/g, ' ');
+  };
+
+  function table(rows) {
+    const cols = [...new Set(rows.flatMap((r) => Object.keys(r)))].filter((k) => !HIDE.test(k) && rows.some((r) => show(r[k])));
+    if (!cols.length) return null;
+    return el('div', { class: 'scroll' }, el('table', {},
+      el('thead', {}, el('tr', {}, ...cols.map((c) => el('th', { scope: 'col' }, words(c))))),
+      el('tbody', {}, ...rows.map((r) => el('tr', {}, ...cols.map((c) => el('td', {}, show(r[c]))))))));
+  }
+
+  function render(snap, expiresAt) {
+    $('sharedLine').textContent = `Shared with ${snap.recipientName || 'you'} on ${fmtDate(snap.createdAt)} · link ends ${fmtDate(expiresAt)}`;
+    $('print').hidden = false;
+    const out = [];
+    const head = el('section', { class: 'card' },
+      el('h1', {}, snap.patientName ? `${snap.patientName}` : 'Shared health record'),
+      el('p', { class: 'muted' }, 'Kept by the patient in the Mirabie app. Check against clinic records.'));
+    const g = snap.glance;
+    if (g) {
+      const c = g.counts || {};
+      const tiles = [['Right now', g.now], ['Current medicines', (g.medicines || []).join(', ')], ['Last period', g.lastPeriod && fmtDate(g.lastPeriod)],
+        ['IVF cycles', c.cycles], ['Egg retrievals', c.retrievals], ['Embryos', c.embryos], ['Transfers', c.transfers], ['Pregnancies', c.pregnancies]]
+        .filter(([, v]) => v !== null && v !== undefined && v !== '' && v !== 0);
+      head.append(el('div', { class: 'glance' }, ...tiles.map(([k, v]) => el('div', { class: 'tile' }, el('span', { class: 'muted' }, k), el('b', {}, String(v))))));
+    }
+    out.push(head);
+    const rec = snap.records || {};
+    for (const key of ORDER) {
+      const rows = rec[key];
+      if (!Array.isArray(rows) || !rows.length) continue;
+      const t = table(rows);
+      if (t) out.push(el('section', { class: 'card' }, el('h2', {}, TITLES[key] || words(key)), t));
+    }
+    const docs = (rec.documents || []).filter((d) => d.url && /^https:\/\//.test(d.url));
+    if (docs.length) {
+      out.push(el('section', { class: 'card' }, el('h2', {}, `Documents (${docs.length})`),
+        el('p', { class: 'muted' }, 'Links work for 10 minutes. Reopen this page with the code for fresh ones.'),
+        el('div', { class: 'docs' }, ...docs.map((d) => el('a', { href: d.url, target: '_blank', rel: 'noopener noreferrer' },
+          el('b', {}, d.title || 'Document'), el('div', { class: 'muted' }, [show(d.folder), d.doc_date && fmtDate(d.doc_date)].filter(Boolean).join(' · ')))))));
+    }
+    $('main').replaceChildren(...out);
+    document.title = `${snap.patientName || 'Shared'} · health record · Mirabie`;
+  }
+
+  $('print').addEventListener('click', () => window.print());
+  $('form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const code = $('code').value.replace(/\s/g, '');
+    $('err').textContent = '';
+    $('open').disabled = true;
+    try {
+      const r = await fetch(FN, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token, code }) });
+      const body = await r.json().catch(() => ({}));
+      if (r.ok && body.snapshot) { render(body.snapshot, body.expiresAt); return; }
+      $('err').textContent = body.message || 'That did not work. Please try again.';
+      if (r.status === 410 || r.status === 404 || body.error === 'locked') $('form').querySelector('input').disabled = true;
+    } catch {
+      $('err').textContent = 'Could not reach Mirabie. Check the connection and try again.';
+    } finally {
+      $('open').disabled = false;
+    }
+  });
+})();
+</script>
+</body>
+</html>
