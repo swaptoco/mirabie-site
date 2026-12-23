@@ -80,6 +80,8 @@
   .btn.alt{background:transparent; color:var(--ink); border:1px solid var(--line)}
   .row{display:flex; gap:12px; flex-wrap:wrap; justify-content:center}
   ol{max-width:30em; text-align:left; color:var(--ink-soft); margin:0}
+  .code{display:none; max-width:30em; text-align:center; color:var(--ink-soft)}
+  .code code{display:block; margin:8px 0; padding:10px 12px; border:1px dashed var(--line); border-radius:12px; color:var(--ink); font-size:15px; word-break:break-all; user-select:all}
 </style>
 </head>
 <body>
@@ -96,12 +98,28 @@
     <li>No Mirabie yet? Tap <b>Get Mirabie</b> and install it, but don't open it yet. Come back to this page (or the email) and tap <b>Open in Mirabie</b>. You'll create your account there.</li>
     <li>Already have it? Tap <b>Open in Mirabie</b> and sign in. Their app opens for you straight away.</li>
   </ol>
+  <div class="code" id="codebox">
+    If their app doesn't open, go to <b>More → Share with people</b> in Mirabie and paste this invite code
+    (tapping <b>Open in Mirabie</b> copies it for you):
+    <code id="code"></code>
+    <a class="btn alt" id="copy" href="#">Copy code</a>
+  </div>
 </main>
 <script>
   // The code is a UUID; anything else is ignored rather than put in the page or the link.
   var m = (new URLSearchParams(location.search).get('code') || '').match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);
   if (m) {
-    document.getElementById('open').href = 'mirabie://invite?code=' + m[0];
+    var code = m[0].toLowerCase();
+    // mirabie://share is a screen every version of the app has (mirabie://invite only arrived in 1.6.1),
+    // so the link works on any version; newer versions accept the code straight from it.
+    document.getElementById('open').href = 'mirabie://share?code=' + code;
+    document.getElementById('code').textContent = code;
+    document.getElementById('codebox').style.display = 'block';
+    var copy = function () { try { navigator.clipboard && navigator.clipboard.writeText(code); } catch (e) {} };
+    document.getElementById('open').addEventListener('click', copy);
+    document.getElementById('copy').addEventListener('click', function (e) {
+      e.preventDefault(); copy(); this.textContent = 'Copied';
+    });
   }
 </script>
 </body>
