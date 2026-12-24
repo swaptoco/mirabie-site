@@ -163,7 +163,7 @@
     } catch {
       $('err').textContent = 'Could not reach Mirabie. Check the connection and try again.';
     } finally {
-      $('open').disabled = false;
+      if ($('open')) $('open').disabled = false; // gone once the record is showing
     }
   });
 })();

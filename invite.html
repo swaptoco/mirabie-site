@@ -112,7 +112,8 @@
     var code = m[0].toLowerCase();
     // mirabie://share is a screen every version of the app has (mirabie://invite only arrived in 1.6.1),
     // so the link works on any version; newer versions accept the code straight from it.
-    document.getElementById('open').href = 'mirabie://share?code=' + code;
+    // from=invite: TestFlight build 46 only keeps the code when the link contains the word "invite".
+    document.getElementById('open').href = 'mirabie://share?code=' + code + '&from=invite';
     document.getElementById('code').textContent = code;
     document.getElementById('codebox').style.display = 'block';
     var copy = function () { try { navigator.clipboard && navigator.clipboard.writeText(code); } catch (e) {} };
