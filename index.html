@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mirabie — Your IVF journey, gently held</title>
-<meta name="description" content="Mirabie keeps your IVF cycle in one calm, private place — medications, appointments, embryos, scans, and the feelings in between. Available on the App Store.">
+<meta name="description" content="Mirabie keeps your IVF cycle in one calm, private place — medications, appointments, embryos, scans, and the feelings in between. On iPhone now; Android is on its way.">
 <link rel="canonical" href="https://www.mirabie.com/">
 <meta property="og:title" content="Mirabie — Your IVF journey, gently held">
 <meta property="og:description" content="A calm, private companion for IVF — from first consultation to first heartbeat.">
@@ -413,7 +413,7 @@
     <a href="#features">Features</a>
     <a href="#privacy">Privacy</a>
     <a href="#story">My story</a>
-    <a class="cta" href="#download" data-store>Get the app</a>
+    <a class="cta" href="get.html">Get the app</a>
   </div>
 </nav>
 
@@ -431,7 +431,7 @@
   </h1>
   <p class="lede">Mirabie keeps your IVF cycle in one calm, private place — medications, appointments, embryos, scans, and the feelings in between. Built for the days that ask a lot of you.</p>
   <div class="actions">
-    <a class="btn primary" href="#download" data-store>Download on the App Store</a>
+    <a class="btn primary" href="get.html">Get the app</a>
     <a class="btn ghost" href="#journey">See how it works</a>
   </div>
   <div class="scroll-hint">Scroll</div>
@@ -510,7 +510,7 @@
     <div class="panel-row reveal">
       <div class="panel-word serif">Protect</div>
       <div class="panel-copy">
-        <p>A private vault for embryo photos, scan images, and medical reports — stored under your account and no one else's.</p>
+        <p>A private vault for embryo photos, scan images, and medical reports — stored under your account, visible only to you and anyone you choose to share with.</p>
         <ul><li>Vault</li><li>Health cards</li><li>Journal</li></ul>
       </div>
       <div class="panel-visual pv-protect"><div class="grad"></div><div class="label">Yours · private · always</div></div>
@@ -550,7 +550,7 @@
       <p class="lede reveal">Mirabie stores only what you enter, shares only what you choose, and deletes everything when you say so. No ads, no data sales — ever.</p>
     </div>
     <ul class="assurance reveal">
-      <li><span class="tick">●</span><span><b>Private to your account</b> — your vault opens for you alone.</span></li>
+      <li><span class="tick">●</span><span><b>Private to your account</b> — only you, and anyone you invite, can see it.</span></li>
       <li><span class="tick">●</span><span><b>View-only sharing</b> — invited people can look, never touch.</span></li>
       <li><span class="tick">●</span><span><b>Your account, your rules</b> — every record isolated to you.</span></li>
       <li><span class="tick">●</span><span><b>Full erasure</b> — delete your account and everything goes with it.</span></li>
@@ -575,9 +575,9 @@
 <section class="closing" id="download">
   <div class="eyebrow reveal">Begin</div>
   <h2 class="serif reveal">Whatever this journey brings, arrive <em>prepared.</em></h2>
-  <p class="reveal">Available on the App Store. Private from the first tap.</p>
+  <p class="reveal">On iPhone now. Android is on its way. Private from the first tap.</p>
   <div class="actions reveal">
-    <a class="btn primary" href="#download" data-store>Download Mirabie</a>
+    <a class="btn primary" href="get.html">Get the app</a>
   </div>
 </section>
 
@@ -597,7 +597,7 @@
       <div>
         <h4>Contact</h4>
         <a href="mailto:mirabiesupport@gmail.com">mirabiesupport@gmail.com</a>
-        <a href="#download">App Store</a>
+        <a href="get.html">Get the app</a>
       </div>
       <div>
         <h4>Legal</h4>
@@ -620,21 +620,6 @@
 <script>
 (function(){
   var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  /* app store buttons — set STORE_URL once the app is approved and they link straight out */
-  var STORE_URL = 'https://apps.apple.com/app/id6787588567'; // LIVE 2026-07-21
-  var toast = document.getElementById('toast');
-  var toastTimer = null;
-  document.querySelectorAll('[data-store]').forEach(function(a){
-    a.addEventListener('click', function(ev){
-      if(STORE_URL){ ev.preventDefault(); window.open(STORE_URL, '_blank', 'noopener'); return; }
-      ev.preventDefault();
-      toast.innerHTML = 'Mirabie is in its final App Store review — almost here. <a href="mailto:mirabiesupport@gmail.com?subject=Tell%20me%20when%20Mirabie%20is%20live">Email us</a> and we’ll tell you the moment it’s live.';
-      toast.classList.add('show');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(function(){ toast.classList.remove('show'); }, 6000);
-    });
-  });
 
   /* nav */
   var nav = document.getElementById('nav');
