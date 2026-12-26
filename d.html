@@ -11,6 +11,7 @@
 <style>
   :root{ --bg:#F7F4F3; --card:#FFFFFF; --ink:#2B1D1A; --soft:#6E5A56; --coral:#E8857A; --deep:#A94A3F; --line:#EFE4E1; --warn:#8A3B32; }
   *{box-sizing:border-box}
+  [hidden]{display:none !important}
   body{margin:0; background:var(--bg); color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",sans-serif; font-size:15px; line-height:1.55}
   header{background:var(--card); border-bottom:1px solid var(--line); padding:14px clamp(16px,4vw,32px); display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; align-items:center}
   .brand{font-weight:700; letter-spacing:.12em; text-transform:uppercase; font-size:15px}
@@ -22,6 +23,8 @@
   .glance{display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:10px; margin-top:14px}
   .tile{background:var(--bg); border-radius:10px; padding:12px} .tile b{display:block; font-size:15px; margin-top:2px}
   .scroll{overflow-x:auto}
+  td{overflow-wrap:break-word} th{white-space:nowrap}
+  .docs a,.voice{break-inside:avoid}
   table{border-collapse:collapse; width:100%; min-width:520px}
   th,td{padding:8px 10px; text-align:left; border-bottom:1px solid var(--line); font-size:13px; vertical-align:top}
   th{color:var(--soft); font-weight:600; font-size:12px}
@@ -34,8 +37,16 @@
   .docs a{border:1px solid var(--line); border-radius:10px; padding:12px; color:var(--ink); text-decoration:none; display:block}
   .docs a:hover{border-color:var(--coral)}
   .docs img{display:block; width:100%; max-height:260px; object-fit:contain; background:var(--bg); border-radius:6px; margin-bottom:8px}
-  .group{margin:16px 0 8px; font-size:15px}
+  .group{margin:16px 0 8px; font-size:15px; break-after:avoid} h2{break-after:avoid}
   .voice{border:1px solid var(--line); border-radius:10px; padding:12px} .voice audio{width:100%; margin-top:8px}
+  /* Phones: each record is its own block with its headings beside the values, so nothing is cut off. */
+  @media screen and (max-width:760px), print{
+    table{min-width:0} table,tbody,tr,td{display:block} thead{display:none}
+    tr{border-bottom:1px solid var(--line); padding:10px 0} tr:last-child{border-bottom:0}
+    td{border:0; padding:3px 0; display:grid; grid-template-columns:minmax(110px,38%) 1fr; gap:10px; font-size:14px}
+    td::before{content:attr(data-label); color:var(--soft); font-size:12px; font-weight:600}
+    td:empty{display:none} tr{break-inside:avoid}
+  }
   @media print{ .docs img{max-height:none} }
   @media print{ header button, #print{display:none} body{background:#fff} .card{padding:8px 0} }
 </style>
@@ -76,13 +87,38 @@
   }
 
   // Readable labels and dates. Everything goes in as text, never as HTML.
-  const TITLES = { cycles: 'IVF cycles', retrievals: 'Egg retrievals', embryos: 'Embryos', transfers: 'Transfers',
+  const TITLES = { cycles: 'Treatment cycles', retrievals: 'Egg retrievals', embryos: 'Embryos', transfers: 'Transfers',
     transferEmbryos: 'Embryos in each transfer', pregnancies: 'Pregnancies', pregnancyLogs: 'Weight, blood pressure and kicks',
     ultrasounds: 'Scans', betas: 'hCG results', progesterone: 'Progesterone', labResults: 'Other blood tests',
     medications: 'Medicines', periods: 'Periods', appointments: 'Appointments', journal: 'Journal' };
   const ORDER = ['pregnancies', 'cycles', 'retrievals', 'embryos', 'transfers', 'transferEmbryos', 'betas', 'progesterone',
     'labResults', 'ultrasounds', 'pregnancyLogs', 'medications', 'appointments', 'periods', 'journal'];
   const HIDE = /(^id$|_id$|^created_at$|^updated_at$|photo|image|_path$|^sort|^color)/;
+  // The columns a doctor reads, in order, with plain headings. Anything newer than this list follows after.
+  const COLS = {
+    cycles: [['name', 'Cycle'], ['type', 'Type'], ['status', 'Status'], ['start_date', 'Started'], ['end_date', 'Ended'], ['protocol', 'Protocol'], ['clinic_name', 'Clinic'], ['doctor_name', 'Doctor'], ['sample_type', 'Sperm sample'], ['sample_date', 'Sample date'], ['notes', 'Notes']],
+    retrievals: [['retrieval_date', 'Date'], ['follicles', 'Follicles'], ['eggs_retrieved', 'Eggs collected'], ['mature_eggs', 'Mature eggs'], ['fertilized', 'Fertilised'], ['day3_embryos', 'Day 3 embryos'], ['day5_blastocysts', 'Blastocysts'], ['frozen_embryos', 'Frozen'], ['embryos_lost', 'Did not continue'], ['embryo_day', 'Embryo day'], ['notes', 'Notes']],
+    embryos: [['label', 'Embryo'], ['day', 'Day'], ['grade', 'Grade'], ['status', 'Status'], ['pgt_tested', 'PGT tested'], ['pgt_result', 'PGT result'], ['pgt_test_date', 'PGT test date'], ['pgt_result_date', 'PGT result date'], ['pgt_lab', 'PGT lab'], ['sex', 'Sex'], ['frozen_date', 'Frozen on'], ['thawed_date', 'Thawed on'], ['quality_score', 'Quality score'], ['notes', 'Notes']],
+    transfers: [['transfer_number', 'Transfer'], ['transfer_date', 'Date'], ['kind', 'Kind'], ['num_transferred', 'Embryos transferred'], ['outcome', 'Result'], ['notes', 'Notes']],
+    pregnancies: [['is_active', 'Current'], ['due_date', 'Due date'], ['baby_count', 'Babies expected'], ['lmp_date', 'Last period'], ['positive_test_date', 'Positive test'], ['confirmation_date', 'Confirmed'], ['transfer_date', 'Transfer date'], ['embryo_day', 'Embryo day'], ['outcome', 'Outcome'], ['ended_on', 'Ended'], ['ended_weeks', 'Weeks at end'], ['outcome_method', 'How'], ['outcome_notes', 'Outcome notes'], ['birth_weight_kg', 'Birth weight (kg)'], ['babies', 'Babies'], ['baby_name', 'Name'], ['baby_sex', 'Sex'], ['notes', 'Notes']],
+    pregnancyLogs: [['log_date', 'Date'], ['weight_kg', 'Weight (kg)'], ['systolic', 'Blood pressure, upper'], ['diastolic', 'Blood pressure, lower'], ['kicks', 'Kicks'], ['kick_minutes', 'Counted for (min)'], ['symptoms', 'Symptoms'], ['milestone', 'Milestone'], ['notes', 'Notes']],
+    ultrasounds: [['scan_date', 'Date'], ['ga_weeks', 'Weeks'], ['ga_days', 'Days'], ['num_babies', 'Babies'], ['heartbeat', 'Heartbeat seen'], ['heart_rate', 'Heart rate (bpm)'], ['crl_mm', 'CRL (mm)'], ['gest_sac_mm', 'Gestational sac (mm)'], ['gestational_sac', 'Gestational sac'], ['yolk_sac', 'Yolk sac'], ['fetal_pole', 'Fetal pole'], ['gestational_age_days', 'Age in days'], ['notes', 'Notes']],
+    betas: [['drawn_on', 'Date'], ['value', 'hCG (mIU/mL)'], ['notes', 'Notes']],
+    progesterone: [['drawn_on', 'Date'], ['value', 'Progesterone'], ['notes', 'Notes']],
+    labResults: [['drawn_on', 'Date'], ['test', 'Test'], ['value', 'Result'], ['unit', 'Unit'], ['notes', 'Notes']],
+    medications: [['name', 'Medicine'], ['dosage', 'Dose'], ['route', 'How taken'], ['frequency', 'How often'], ['schedule_times', 'Times'], ['start_date', 'Started'], ['end_date', 'Last day'], ['status', 'Status'], ['notes', 'Notes']],
+    appointments: [['starts_at', 'Date and time'], ['type', 'Type'], ['doctor_name', 'Doctor'], ['clinic', 'Clinic'], ['outcome', 'What was said'], ['next_steps', 'Next steps'], ['follow_up_date', 'Follow-up'], ['notes', 'Notes']],
+    periods: [['start_date', 'Started'], ['end_date', 'Ended'], ['status', 'Status'], ['flow', 'Flow']],
+    journal: [['entry_date', 'Date'], ['title', 'Title'], ['body', 'Entry'], ['week', 'Pregnancy week'], ['milestone', 'Milestone']],
+  };
+  // Of no use to a doctor: the app's own switches and stock counts.
+  const APP_ONLY = new Set(['active', 'recurring', 'stock_doses', 'reorder_at', 'linked_items']);
+  // Stored codes, as words. Only for the fields that hold codes: her own notes are shown as typed.
+  const CODED = new Set(['type', 'status', 'day', 'kind', 'outcome', 'outcome_method', 'pgt_result', 'sex', 'baby_sex', 'sample_type', 'embryo_day', 'frequency', 'flow', 'route']);
+  const SAID = { ivf_fresh: 'Fresh IVF', fet: 'Frozen embryo transfer', iui: 'IUI', bloodwork: 'Blood test', ultrasound: 'Scan', live_birth: 'Birth', no_result: 'No result', fresh: 'Fresh', frozen: 'Frozen' };
+  const coded = (v) => SAID[v] || String(v).replace(/^day(\d)$/, 'Day $1').replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());
+  const fmtTime = (s) => { const d = new Date(s); return isNaN(d) ? s : `${fmtDate(s)}, ${d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}`; };
+  const cell = (k, v) => (v == null || v === '' ? '' : k === 'starts_at' ? fmtTime(v) : k === 'embryo_day' ? `Day ${v}`.replace(/^Day day/i, 'Day ') : CODED.has(k) && typeof v === 'string' ? coded(v) : show(v));
   const words = (k) => k.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());
   const fmtDate = (s) => { const d = new Date(s); return isNaN(d) ? s : d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }); };
   const show = (v) => {
@@ -91,15 +127,17 @@
     if (Array.isArray(v)) return v.map(show).filter(Boolean).join(', ');
     if (typeof v === 'object') return Object.entries(v).map(([k, x]) => `${words(k)}: ${show(x)}`).join('; ');
     if (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}(T|$)/.test(v)) return fmtDate(v);
-    return String(v).replace(/_/g, ' ');
+    return String(v);
   };
 
-  function table(rows) {
-    const cols = [...new Set(rows.flatMap((r) => Object.keys(r)))].filter((k) => !HIDE.test(k) && rows.some((r) => show(r[k])));
+  function table(rows, key) {
+    const named = COLS[key] || [], label = Object.fromEntries(named);
+    const cols = [...new Set([...named.map(([k]) => k), ...rows.flatMap((r) => Object.keys(r))])]
+      .filter((k) => !HIDE.test(k) && !APP_ONLY.has(k) && rows.some((r) => cell(k, r[k])));
     if (!cols.length) return null;
     return el('div', { class: 'scroll' }, el('table', {},
-      el('thead', {}, el('tr', {}, ...cols.map((c) => el('th', { scope: 'col' }, words(c))))),
-      el('tbody', {}, ...rows.map((r) => el('tr', {}, ...cols.map((c) => el('td', {}, show(r[c]))))))));
+      el('thead', {}, el('tr', {}, ...cols.map((c) => el('th', { scope: 'col' }, label[c] || words(c))))),
+      el('tbody', {}, ...rows.map((r) => el('tr', {}, ...cols.map((c) => el('td', { 'data-label': label[c] || words(c) }, cell(c, r[c]) || null)))))));
   }
 
   function render(snap, expiresAt) {
@@ -113,7 +151,7 @@
     if (g) {
       const c = g.counts || {};
       const tiles = [['Right now', g.now], ['Current medicines', (g.medicines || []).join(', ')], ['Last period', g.lastPeriod && fmtDate(g.lastPeriod)],
-        ['IVF cycles', c.cycles], ['Egg retrievals', c.retrievals], ['Embryos', c.embryos], ['Transfers', c.transfers], ['Pregnancies', c.pregnancies]]
+        ['Treatment cycles', c.cycles], ['Egg retrievals', c.retrievals], ['Embryos', c.embryos], ['Transfers', c.transfers], ['Pregnancies', c.pregnancies]]
         .filter(([, v]) => v !== null && v !== undefined && v !== '' && v !== 0);
       head.append(el('div', { class: 'glance' }, ...tiles.map(([k, v]) => el('div', { class: 'tile' }, el('span', { class: 'muted' }, k), el('b', {}, String(v))))));
     }
@@ -122,7 +160,7 @@
     for (const key of ORDER) {
       const rows = rec[key];
       if (!Array.isArray(rows) || !rows.length) continue;
-      const t = table(rows);
+      const t = table(rows, key);
       if (t) out.push(el('section', { class: 'card' }, el('h2', {}, TITLES[key] || words(key)), t));
     }
     const docs = (rec.documents || []).filter((d) => d.url && /^https:\/\//.test(d.url));
